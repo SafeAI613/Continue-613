@@ -156,7 +156,7 @@ export function getMetaKeyName() {
 }
 
 export function getExtensionVersion(): string {
-  const extension = vscode.extensions.getExtension("continue613.continue613");
+  const extension = vscode.extensions.getExtension("AutoDidact613.continue613");
   return extension?.packageJSON.version || "0.1.0";
 }
 
