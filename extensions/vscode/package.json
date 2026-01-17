@@ -398,31 +398,31 @@
         "command": "continue613.acceptDiff",
         "mac": "shift+cmd+enter",
         "key": "shift+ctrl+enter",
-        "when": "continue.diffVisible"
+        "when": "continue613.diffVisible"
       },
       {
         "command": "continue613.rejectDiff",
         "mac": "shift+cmd+backspace",
         "key": "shift+ctrl+backspace",
-        "when": "continue.diffVisible"
+        "when": "continue613.diffVisible"
       },
       {
         "command": "continue613.rejectDiff",
         "mac": "cmd+z",
         "key": "ctrl+z",
-        "when": "continue.diffVisible"
+        "when": "continue613.diffVisible"
       },
       {
         "command": "continue613.quickEditHistoryUp",
         "mac": "up",
         "key": "up",
-        "when": "false && continue.quickEditHistoryFocused"
+        "when": "false && continue613.quickEditHistoryFocused"
       },
       {
         "command": "continue613.quickEditHistoryDown",
         "mac": "down",
         "key": "down",
-        "when": "false && continue.quickEditHistoryFocused"
+        "when": "false && continue613.quickEditHistoryFocused"
       },
       {
         "command": "continue613.acceptVerticalDiffBlock",
@@ -444,7 +444,7 @@
         "command": "continue613.exitEditMode",
         "mac": "escape",
         "key": "escape",
-        "when": "continue.inEditMode && editorFocus"
+        "when": "continue613.inEditMode && editorFocus"
       },
       {
         "command": "continue613.debugTerminal",
@@ -483,22 +483,22 @@
       {
         "command": "continue613.nextEditWindow.hideNextEditSuggestion",
         "key": "escape",
-        "when": "editorTextFocus && nextEditWindowActive && !continue.jumpDecorationVisible"
+        "when": "editorTextFocus && nextEditWindowActive && !continue613.jumpDecorationVisible"
       },
       {
         "command": "continue613.nextEditWindow.acceptNextEditSuggestion",
         "key": "tab",
-        "when": "editorTextFocus && nextEditWindowActive && !continue.jumpDecorationVisible"
+        "when": "editorTextFocus && nextEditWindowActive && !continue613.jumpDecorationVisible"
       },
       {
         "command": "continue613.acceptJump",
         "key": "tab",
-        "when": "editorTextFocus && continue.jumpDecorationVisible"
+        "when": "editorTextFocus && continue613.jumpDecorationVisible"
       },
       {
         "command": "continue613.rejectJump",
         "key": "escape",
-        "when": "editorTextFocus && continue.jumpDecorationVisible"
+        "when": "editorTextFocus && continue613.jumpDecorationVisible"
       }
     ],
     "submenus": [
@@ -544,7 +544,7 @@
           "when": "continue613.streamingDiff"
         }
       ],
-      "continue.continueSubMenu": [
+      "continue613.continueSubMenu": [
         {
           "command": "continue613.focusContinueInputWithoutClear",
           "group": "Continue613"
@@ -565,34 +565,34 @@
         {
           "command": "continue613.newSession",
           "group": "navigation@1",
-          "when": "view == continue.continueGUIView"
+          "when": "view == continue613.continueGUIView"
         },
         {
           "command": "continue613.viewHistory",
           "group": "navigation@2",
-          "when": "view == continue.continueGUIView"
+          "when": "view == continue613.continueGUIView"
         },
         {
           "command": "continue613.openConfigPage",
           "group": "navigation@4",
-          "when": "view == continue.continueGUIView"
+          "when": "view == continue613.continueGUIView"
         },
         {
           "command": "continue613.clearConsole",
           "group": "navigation@1",
-          "when": "view == continue.continueConsoleView"
+          "when": "view == continue613.continueConsoleView"
         }
       ],
       "editor/title": [
         {
           "command": "continue613.newSession",
           "group": "navigation@1",
-          "when": "activeWebviewPanelId == continue.continueGUIView"
+          "when": "activeWebviewPanelId == continue613.continueGUIView"
         },
         {
           "command": "continue613.viewHistory",
           "group": "navigation@2",
-          "when": "activeWebviewPanelId == continue.continueGUIView"
+          "when": "activeWebviewPanelId == continue613.continueGUIView"
         }
       ],
       "terminal/context": [

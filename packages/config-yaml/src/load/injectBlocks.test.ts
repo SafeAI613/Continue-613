@@ -386,7 +386,7 @@ name: Mixed Variables Block
 version: 1.0.0
 schema: v1
 rules:
-  - "Input: \${{ inputs.userSetting }} | Secret: \${{ secrets.apiKey }} | Continue: \${{ continue.workspaceRoot }}"
+  - "Input: \${{ inputs.userSetting }} | Secret: \${{ secrets.apiKey }} | Continue: \${{ continue613.workspaceRoot }}"
 `;
 
     const blockId: PackageIdentifier = {
@@ -419,14 +419,14 @@ rules:
 
     // Input should be converted to secret, others should remain unchanged
     expect(ruleText).toBe(
-      "Input: ${{ secrets.userSetting }} | Secret: ${{ secrets.apiKey }} | Continue: ${{ continue.workspaceRoot }}",
+      "Input: ${{ secrets.userSetting }} | Secret: ${{ secrets.apiKey }} | Continue: ${{ continue613.workspaceRoot }}",
     );
 
     // Verify only inputs were converted
     const configStr = JSON.stringify(result.config);
     expect(configStr).not.toContain("inputs.userSetting");
     expect(configStr).toContain("secrets.apiKey");
-    expect(configStr).toContain("continue.workspaceRoot");
+    expect(configStr).toContain("continue613.workspaceRoot");
   });
 
   it("adds source file information to injected blocks", async () => {
