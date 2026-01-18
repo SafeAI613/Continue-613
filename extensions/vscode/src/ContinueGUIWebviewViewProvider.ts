@@ -11,6 +11,7 @@ export class ContinueGUIWebviewViewProvider
   implements vscode.WebviewViewProvider
 {
   public static readonly viewType = "continue613.continueGUIView";
+
   public webviewProtocol: VsCodeWebviewProtocol;
 
   public get isReady(): boolean {

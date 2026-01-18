@@ -55,7 +55,7 @@ let fullScreenPanel: vscode.WebviewPanel | undefined;
 function getFullScreenTab() {
   const tabs = vscode.window.tabGroups.all.flatMap((tabGroup) => tabGroup.tabs);
   return tabs.find((tab) =>
-    (tab.input as any)?.viewType?.endsWith("conitnue613.continueGUIView"),
+    (tab.input as any)?.viewType?.endsWith("continue613.continueGUIView"),
   );
 }
 
@@ -78,7 +78,7 @@ function focusGUI() {
     fullScreenPanel?.reveal();
   } else {
     // focus sidebar
-    vscode.commands.executeCommand("conitnue613.continueGUIView.focus");
+    vscode.commands.executeCommand("continue613.continueGUIView.focus");
     // vscode.commands.executeCommand("workbench.action.focusAuxiliaryBar");
   }
 }
@@ -183,7 +183,7 @@ const getCommandsMap: (
   }
 
   return {
-    "conitnue613.acceptDiff": async (
+    "continue613.acceptDiff": async (
       newFileUri?: string,
       streamId?: string,
     ) => {
@@ -199,7 +199,7 @@ const getCommandsMap: (
       );
     },
 
-    "conitnue613.rejectDiff": async (
+    "continue613.rejectDiff": async (
       newFileUri?: string,
       streamId?: string,
     ) => {
@@ -214,21 +214,21 @@ const getCommandsMap: (
         streamId,
       );
     },
-    "conitnue613.acceptVerticalDiffBlock": (
+    "continue613.acceptVerticalDiffBlock": (
       fileUri?: string,
       index?: number,
     ) => {
       captureCommandTelemetry("acceptVerticalDiffBlock");
       verticalDiffManager.acceptRejectVerticalDiffBlock(true, fileUri, index);
     },
-    "conitnue613.rejectVerticalDiffBlock": (
+    "continue613.rejectVerticalDiffBlock": (
       fileUri?: string,
       index?: number,
     ) => {
       captureCommandTelemetry("rejectVerticalDiffBlock");
       verticalDiffManager.acceptRejectVerticalDiffBlock(false, fileUri, index);
     },
-    "conitnue613.quickFix": async (
+    "continue613.quickFix": async (
       range: vscode.Range,
       diagnosticMessage: string,
     ) => {
@@ -238,14 +238,14 @@ const getCommandsMap: (
 
       addCodeToContextFromRange(range, sidebar.webviewProtocol, prompt);
 
-      vscode.commands.executeCommand("conitnue613.continueGUIView.focus");
+      vscode.commands.executeCommand("continue613.continueGUIView.focus");
     },
     // Passthrough for telemetry purposes
-    "conitnue613.defaultQuickAction": async (args: QuickEditShowParams) => {
+    "continue613.defaultQuickAction": async (args: QuickEditShowParams) => {
       captureCommandTelemetry("defaultQuickAction");
-      vscode.commands.executeCommand("conitnue613.focusEdit", args);
+      vscode.commands.executeCommand("continue613.focusEdit", args);
     },
-    "conitnue613.customQuickActionSendToChat": async (
+    "continue613.customQuickActionSendToChat": async (
       prompt: string,
       range: vscode.Range,
     ) => {
@@ -253,9 +253,9 @@ const getCommandsMap: (
 
       addCodeToContextFromRange(range, sidebar.webviewProtocol, prompt);
 
-      vscode.commands.executeCommand("conitnue613.continueGUIView.focus");
+      vscode.commands.executeCommand("continue613.continueGUIView.focus");
     },
-    "conitnue613.customQuickActionStreamInlineEdit": async (
+    "continue613.customQuickActionStreamInlineEdit": async (
       prompt: string,
       range: vscode.Range,
     ) => {
@@ -263,19 +263,19 @@ const getCommandsMap: (
 
       streamInlineEdit("docstring", prompt, range);
     },
-    "conitnue613.codebaseForceReIndex": async () => {
+    "continue613.codebaseForceReIndex": async () => {
       core.invoke("index/forceReIndex", undefined);
     },
-    "conitnue613.rebuildCodebaseIndex": async () => {
+    "continue613.rebuildCodebaseIndex": async () => {
       core.invoke("index/forceReIndex", { shouldClearIndexes: true });
     },
-    "conitnue613.docsIndex": async () => {
+    "continue613.docsIndex": async () => {
       core.invoke("context/indexDocs", { reIndex: false });
     },
-    "conitnue613.docsReIndex": async () => {
+    "continue613.docsReIndex": async () => {
       core.invoke("context/indexDocs", { reIndex: true });
     },
-    "conitnue613.focusContinueInput": async () => {
+    "continue613.focusContinueInput": async () => {
       const isContinueInputFocused = await sidebar.webviewProtocol.request(
         "isContinueInputFocused",
         undefined,
@@ -319,7 +319,7 @@ const getCommandsMap: (
         void addHighlightedCodeToContext(sidebar.webviewProtocol);
       }
     },
-    "conitnue613.focusContinueInputWithoutClear": async () => {
+    "continue613.focusContinueInputWithoutClear": async () => {
       const isContinueInputFocused = await sidebar.webviewProtocol.request(
         "isContinueInputFocused",
         undefined,
@@ -352,22 +352,22 @@ const getCommandsMap: (
     },
     // QuickEditShowParams are passed from CodeLens, temp fix
     // until we update to new params specific to Edit
-    "conitnue613.focusEdit": async (args?: QuickEditShowParams) => {
+    "continue613.focusEdit": async (args?: QuickEditShowParams) => {
       captureCommandTelemetry("focusEdit");
       focusGUI();
       sidebar.webviewProtocol?.request("focusEdit", undefined);
     },
-    "conitnue613.exitEditMode": async () => {
+    "continue613.exitEditMode": async () => {
       captureCommandTelemetry("exitEditMode");
       editDecorationManager.clear();
       void sidebar.webviewProtocol?.request("exitEditMode", undefined);
     },
-    "conitnue613.generateRule": async () => {
+    "continue613.generateRule": async () => {
       captureCommandTelemetry("generateRule");
       focusGUI();
       void sidebar.webviewProtocol?.request("generateRule", undefined);
     },
-    "conitnue613.writeCommentsForCode": async () => {
+    "continue613.writeCommentsForCode": async () => {
       captureCommandTelemetry("writeCommentsForCode");
 
       streamInlineEdit(
@@ -375,7 +375,7 @@ const getCommandsMap: (
         "Write comments for this code. Do not change anything about the code itself.",
       );
     },
-    "conitnue613.writeDocstringForCode": async () => {
+    "continue613.writeDocstringForCode": async () => {
       captureCommandTelemetry("writeDocstringForCode");
 
       void streamInlineEdit(
@@ -383,7 +383,7 @@ const getCommandsMap: (
         "Write a docstring for this code. Do not change anything about the code itself.",
       );
     },
-    "conitnue613.fixCode": async () => {
+    "continue613.fixCode": async () => {
       captureCommandTelemetry("fixCode");
 
       streamInlineEdit(
@@ -391,53 +391,53 @@ const getCommandsMap: (
         "Fix this code. If it is already 100% correct, simply rewrite the code.",
       );
     },
-    "conitnue613.optimizeCode": async () => {
+    "continue613.optimizeCode": async () => {
       captureCommandTelemetry("optimizeCode");
       streamInlineEdit("optimize", "Optimize this code");
     },
-    "conitnue613.fixGrammar": async () => {
+    "continue613.fixGrammar": async () => {
       captureCommandTelemetry("fixGrammar");
       streamInlineEdit(
         "fixGrammar",
         "If there are any grammar or spelling mistakes in this writing, fix them. Do not make other large changes to the writing.",
       );
     },
-    "conitnue613.clearConsole": async () => {
+    "continue613.clearConsole": async () => {
       consoleView.clearLog();
     },
-    "conitnue613.viewLogs": async () => {
+    "continue613.viewLogs": async () => {
       captureCommandTelemetry("viewLogs");
       vscode.commands.executeCommand("workbench.action.toggleDevTools");
     },
-    "conitnue613.debugTerminal": async () => {
+    "continue613.debugTerminal": async () => {
       captureCommandTelemetry("debugTerminal");
 
       const terminalContents = await ide.getTerminalContents();
 
-      vscode.commands.executeCommand("conitnue613.continueGUIView.focus");
+      vscode.commands.executeCommand("continue613.continueGUIView.focus");
 
       sidebar.webviewProtocol?.request("userInput", {
         input: `I got the following error, can you please help explain how to fix it?\n\n${terminalContents.trim()}`,
       });
     },
-    "conitnue613.hideInlineTip": () => {
+    "continue613.hideInlineTip": () => {
       vscode.workspace
         .getConfiguration(EXTENSION_NAME)
         .update("showInlineTip", false, vscode.ConfigurationTarget.Global);
     },
 
     // Commands without keyboard shortcuts
-    "conitnue613.addModel": () => {
+    "continue613.addModel": () => {
       captureCommandTelemetry("addModel");
 
-      vscode.commands.executeCommand("conitnue613.continueGUIView.focus");
+      vscode.commands.executeCommand("continue613.continueGUIView.focus");
       sidebar.webviewProtocol?.request("addModel", undefined);
     },
-    "conitnue613.newSession": () => {
+    "continue613.newSession": () => {
       sidebar.webviewProtocol?.request("newSession", undefined);
     },
 
-    "conitnue613.shareSession": async (sessionId: string | undefined) => {
+    "continue613.shareSession": async (sessionId: string | undefined) => {
       if (!sessionId) {
         sessionId = await sidebar.webviewProtocol?.request(
           "getCurrentSessionId",
@@ -473,14 +473,14 @@ const getCommandsMap: (
         void vscode.window.showErrorMessage(errorMessage);
       }
     },
-    "conitnue613.viewHistory": () => {
+    "continue613.viewHistory": () => {
       vscode.commands.executeCommand(
-        "conitnue613.navigateTo",
+        "continue613.navigateTo",
         "/history",
         true,
       );
     },
-    "conitnue613.focusContinueSessionId": async (
+    "continue613.focusContinueSessionId": async (
       sessionId: string | undefined,
     ) => {
       if (!sessionId) {
@@ -492,17 +492,17 @@ const getCommandsMap: (
         sessionId,
       });
     },
-    "conitnue613.applyCodeFromChat": () => {
+    "continue613.applyCodeFromChat": () => {
       void sidebar.webviewProtocol.request("applyCodeFromChat", undefined);
     },
-    "conitnue613.openConfigPage": () => {
+    "continue613.openConfigPage": () => {
       vscode.commands.executeCommand(
-        "conitnue613.navigateTo",
+        "continue613.navigateTo",
         "/config",
         false,
       );
     },
-    "conitnue613.selectFilesAsContext": async (
+    "continue613.selectFilesAsContext": async (
       firstUri: vscode.Uri,
       uris: vscode.Uri[],
     ) => {
@@ -510,7 +510,7 @@ const getCommandsMap: (
         throw new Error("No files were selected");
       }
 
-      vscode.commands.executeCommand("conitnue613.continueGUIView.focus");
+      vscode.commands.executeCommand("continue613.continueGUIView.focus");
 
       for (const uri of uris) {
         // If it's a folder, add the entire folder contents recursively by using walkDir (to ignore ignored files)
@@ -536,25 +536,25 @@ const getCommandsMap: (
         }
       }
     },
-    "conitnue613.logAutocompleteOutcome": (
+    "continue613.logAutocompleteOutcome": (
       completionId: string,
       completionProvider: CompletionProvider,
     ) => {
       completionProvider.accept(completionId);
     },
-    "conitnue613.logNextEditOutcomeAccept": (
+    "continue613.logNextEditOutcomeAccept": (
       completionId: string,
       nextEditLoggingService: NextEditLoggingService,
     ) => {
       nextEditLoggingService.accept(completionId);
     },
-    "conitnue613.logNextEditOutcomeReject": (
+    "continue613.logNextEditOutcomeReject": (
       completionId: string,
       nextEditLoggingService: NextEditLoggingService,
     ) => {
       nextEditLoggingService.reject(completionId);
     },
-    "conitnue613.toggleTabAutocompleteEnabled": () => {
+    "continue613.toggleTabAutocompleteEnabled": () => {
       captureCommandTelemetry("toggleTabAutocompleteEnabled");
 
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
@@ -590,7 +590,7 @@ const getCommandsMap: (
         }
       }
     },
-    "conitnue613.forceAutocomplete": async () => {
+    "continue613.forceAutocomplete": async () => {
       captureCommandTelemetry("forceAutocomplete");
 
       // 1. Explicitly hide any existing suggestion. This clears VS Code's cache for the current position.
@@ -602,7 +602,7 @@ const getCommandsMap: (
       );
     },
 
-    "conitnue613.openTabAutocompleteConfigMenu": async () => {
+    "continue613.openTabAutocompleteConfigMenu": async () => {
       captureCommandTelemetry("openTabAutocompleteConfigMenu");
 
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
@@ -693,28 +693,28 @@ const getCommandsMap: (
             });
           }
         } else if (selectedOption === "$(comment) Open chat") {
-          vscode.commands.executeCommand("conitnue613.focusContinueInput");
+          vscode.commands.executeCommand("continue613.focusContinueInput");
         } else if (selectedOption === "$(screen-full) Open full screen chat") {
-          vscode.commands.executeCommand("conitnue613.openInNewWindow");
+          vscode.commands.executeCommand("continue613.openInNewWindow");
         } else if (selectedOption === "$(gear) Open settings") {
-          vscode.commands.executeCommand("conitnue613.navigateTo", "/config");
+          vscode.commands.executeCommand("continue613.navigateTo", "/config");
         }
 
         quickPick.dispose();
       });
       quickPick.show();
     },
-    "conitnue613.navigateTo": (path: string, toggle: boolean) => {
+    "continue613.navigateTo": (path: string, toggle: boolean) => {
       sidebar.webviewProtocol?.request("navigateTo", { path, toggle });
       focusGUI();
     },
-    "conitnue613.startLocalOllama": () => {
+    "continue613.startLocalOllama": () => {
       startLocalOllama(ide);
     },
-    "conitnue613.startLocalLemonade": () => {
+    "continue613.startLocalLemonade": () => {
       startLocalLemonade(ide);
     },
-    "conitnue613.installModel": async (
+    "continue613.installModel": async (
       modelName: string,
       llmProvider: ILLM | undefined,
     ) => {
@@ -733,7 +733,7 @@ const getCommandsMap: (
         );
       }
     },
-    "conitnue613.convertConfigJsonToConfigYaml": async () => {
+    "continue613.convertConfigJsonToConfigYaml": async () => {
       const configJson = fs.readFileSync(getConfigJsonPath(), "utf-8");
       const parsed = JSON.parse(configJson);
       const configYaml = convertJsonToYamlConfig(parsed);
@@ -763,7 +763,7 @@ const getCommandsMap: (
           }
         });
     },
-    "conitnue613.enterEnterpriseLicenseKey": async () => {
+    "continue613.enterEnterpriseLicenseKey": async () => {
       captureCommandTelemetry("enterEnterpriseLicenseKey");
 
       const licenseKey = await vscode.window.showInputBox({
@@ -799,7 +799,7 @@ const getCommandsMap: (
         );
       }
     },
-    "conitnue613.toggleNextEditEnabled": async () => {
+    "continue613.toggleNextEditEnabled": async () => {
       captureCommandTelemetry("toggleNextEditEnabled");
 
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
@@ -823,7 +823,7 @@ const getCommandsMap: (
         vscode.ConfigurationTarget.Global,
       );
     },
-    "conitnue613.openInNewWindow": async () => {
+    "continue613.openInNewWindow": async () => {
       focusGUI();
 
       const sessionId = await sidebar.webviewProtocol.request(
@@ -840,14 +840,14 @@ const getCommandsMap: (
       }
 
       // Clear the sidebar to prevent overwriting changes made in fullscreen
-      vscode.commands.executeCommand("conitnue613.newSession");
+      vscode.commands.executeCommand("continue613.newSession");
 
       // Full screen not open - open it
       captureCommandTelemetry("openInNewWindow");
 
       // Create the full screen panel
       let panel = vscode.window.createWebviewPanel(
-        "conitnue613.continueGUIView",
+        "continue613.continueGUIView",
         "Continue",
         vscode.ViewColumn.One,
         {
@@ -867,10 +867,10 @@ const getCommandsMap: (
       );
 
       const sessionLoader = panel.onDidChangeViewState(() => {
-        vscode.commands.executeCommand("conitnue613.newSession");
+        vscode.commands.executeCommand("continue613.newSession");
         if (sessionId) {
           vscode.commands.executeCommand(
-            "conitnue613.focusContinueSessionId",
+            "continue613.focusContinueSessionId",
             sessionId,
           );
         }
@@ -882,7 +882,7 @@ const getCommandsMap: (
       panel.onDidDispose(
         () => {
           sidebar.resetWebviewProtocolWebview();
-          vscode.commands.executeCommand("conitnue613.focusContinueInput");
+          vscode.commands.executeCommand("continue613.focusContinueInput");
         },
         null,
         extensionContext.subscriptions,
@@ -891,7 +891,7 @@ const getCommandsMap: (
       vscode.commands.executeCommand("workbench.action.copyEditorToNewWindow");
       vscode.commands.executeCommand("workbench.action.closeAuxiliaryBar");
     },
-    "conitnue613.forceNextEdit": async () => {
+    "continue613.forceNextEdit": async () => {
       captureCommandTelemetry("forceNextEdit");
 
       // This is basically the same logic as forceAutocomplete.
