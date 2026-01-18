@@ -3,6 +3,11 @@ class Calculator {
     this.result = 0;
   }
 
+  print() {
+    console.log("Tjhis is a calc");
+    console.log();
+  }
+
   add(number) {
     this.result += number;
     return this;
@@ -11,10 +16,7 @@ class Calculator {
     return this;
   }
 
-  multiply(number) {
-    this.result *= number;
-    return this;
-  }
+  multiply(number) {}
 
   divide(number) {
     if (number === 0) {
