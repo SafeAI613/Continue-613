@@ -16,3 +16,14 @@ class Calculator:
 
     def get_result(self):
         return self.result
+
+    def multiply(self, number):
+        self.result *= number
+        return self
+
+    def divide(self, number):
+        if number != 0:
+            self.result /= number
+        else:
+            raise ValueError("Cannot divide by zero")
+        return self

@@ -34,4 +34,8 @@ class Calculator {
     this.result = 0;
     return this;
   }
+
+  printCalcCompany() {
+    console.log();
+  }
 }
