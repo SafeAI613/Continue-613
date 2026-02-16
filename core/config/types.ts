@@ -421,6 +421,7 @@ declare global {
   export interface LLMFullCompletionOptions extends BaseCompletionOptions {
     log?: boolean;
     model?: string;
+    strictFiltering?: boolean;
   }
   
   export type ToastType = "info" | "error" | "warning";

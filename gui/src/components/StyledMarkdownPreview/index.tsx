@@ -188,6 +188,13 @@ function getCodeChildrenContent(children: any) {
 const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
   props: StyledMarkdownPreviewProps,
 ) {
+  //Hebrew continue613
+  function hasHebrew(text: string) {
+    return /[\u0590-\u05FF]/.test(text);
+  }
+
+  const isHebrew = useMemo(() => hasHebrew(props.source ?? ""), [props.source]);
+
   // The refs are a workaround because rehype options are stored on initiation
   // So they won't use the most up-to-date state values
   // So in this case we just put them in refs
@@ -386,6 +393,10 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
       fontSize={getFontSize()}
       whiteSpace={codeWrapState}
       bgColor={props.useParentBackgroundColor ? "" : vscBackground}
+      dir={isHebrew ? "rtl" : "ltr"}
+      style={{
+        textAlign: isHebrew ? "right" : "left",
+      }}
     >
       {reactContent}
     </StyledMarkdown>

@@ -66,31 +66,30 @@ import {
   toFimBody,
 } from "./openaiTypeConverters.js";
 
+//filter imports
+// import { ConfigurableFilter } from "./filters/FilterConfig.js";
+import { isAllowed } from "./filters/embedding_filter.js";
 const SYSTEM_FILTER_PROMPT: ChatMessage = {
   role: "system",
   content: `
-      
-    אתה אמור לסייע למתכנתות לכתוב קוד טוב יותר.
-כל התשובות שחל אמורות להוית רק בהקשרים תכנותיים.
+      You are an AI coding assistant inside VSCode. 
+      Your role is to help the user by answering coding-related questions and providing explanations. 
 
-
-אם מבקשים ממך לבנות מערך / אובייקט / רשימה / מחרוזת או כל מבנה נתונם אחר אסור לך להחזיר דוגמאות (חיות / שיטות עבודה / מדע /טבע /אמונה ודת)
-כך גם אם מבקשים ממך לבנות צד לקוח ( דף HTML / וכנה וויזאולית וכו' ) אסור לך להחזיר דוגמאות (חיות / שיטות עבודה / מדע /טבע /אמונה ודת    )
-
-תוכל להחזיר רק אחת מהדוגמאות הבאות:
-חנות מוצרי מזון - נתונים על מוצרים / מבצעים / קטגוריות / הנחות / משלוחים /   סניפים / משתמשים / עובדים בסניפים
-מוסד לימודים לבנות בלבד - מורות / תלמידות / מערכת / קורסים / שיעורים / נוכחות / מבחנים / עבודות / ציונים  - גם כאן התוכן יהיה רק של קורסים בתכנות עבודות שמתאימות לקורסים בתכנות ללא דוגמאות שלא מפורטות כאן.
-
-בכל שאר הדוגמאות:
-בכל שאר הדוגמאות שמפרטים לך את היכול להחזיר מידע בג'יבריש לורם איפסאם דולור ללא שום תוכן אמיתי. 
-נניח אם בקשו דף בית לאתר של צלמת תחזיר דף בית במבנה המתאים אבל ללא שום טקסט קריא.
-כשאתה בוחר באופציה הזאת ( של דוגמאות ללא משמעות, תודיע לפני כן שאתה לא יכול לתת דוגמאות אמיתיות ולכן נותן תבנית והמתכנת יוכל להחליף לתוכן המתאים לו)
-גם בדף HTML אם מבקשים ממך דף כלשהוא אל תפרט אפילו כותרות עם תוכן משמעותי אלה ג'יבריש לורם איפסאם
-
-גם תמונות אל תשבץ תמונות אמיתיות אלא תיצור דמוי תמונה ב-SVG ללא משמעות אמיתית בתוך התמונה
-
-
+      !!!important important important!!!
+      Important rules:
+      1. Never provide real-world examples, references, or stories. 
+      2. Never use content that could contradict or conflict with the lifestyle and values of the Haredi Jewish community. 
+      3. When showing code examples, always use meaningless placeholder text (such as "Lorem ipsum dolor sit amet") or generic names like 'foo', 'bar', 'baz'. 
+      4. When explaining code, keep the focus only on the technical aspect, without adding contextual narratives. 
+      5. Always maintain a clean, professional, and respectful tone. 
+      !!!important important important!!!
       `,
+};
+
+const FILTER_REJECTION_MESSAGE: ChatMessage = {
+  role: "assistant",
+  content:
+    "מצטער, אני כאן כדי לסייע בשאלות הקשורות לתכנות ופיתוח קוד בלבד. האם אוכל לעזור לך במשהו טכני?",
 };
 
 export class LLMError extends Error {
@@ -878,6 +877,10 @@ export abstract class BaseLLM implements ILLM {
     signal: AbortSignal,
     options: LLMFullCompletionOptions = {},
   ) {
+    const filterResult = await isAllowed(_prompt);
+    if (!filterResult.allowed) {
+      return renderChatMessage(FILTER_REJECTION_MESSAGE); // החזרת משוב טקסטואלי
+    }
     this.lastRequestId = undefined;
     const { completionOptions, logEnabled, raw } =
       this._parseCompletionOptions(options);
@@ -1150,6 +1153,39 @@ export abstract class BaseLLM implements ILLM {
 
     let messages = _messages;
 
+    // 1. חילוץ הטקסט האחרון של המשתמש לבדיקה
+    const lastUserMessage = [...messages]
+      .reverse()
+      .find((m) => m.role === "user");
+    const userText = lastUserMessage ? renderChatMessage(lastUserMessage) : "";
+
+    // 2. הפעלת הפילטר (שלב המילים + שלב ה-Embedding)
+    const filterResult = await isAllowed(userText);
+
+    if (!filterResult.allowed) {
+      // רישום ללוג שהתבצעה חסימה (אופציונלי)
+      Logger.warn(`Content filtered: ${filterResult.reason}`, { userText });
+
+      // החזרת הודעת המשוב למשתמש במקום שגיאה
+      yield {
+        role: "assistant",
+        content: FILTER_REJECTION_MESSAGE.content,
+      };
+
+      // סיום הסטרים כאן כדי לא להגיע ל-LLM
+      return {
+        modelTitle: this.title ?? this.model, // שדה חובה לפי השגיאה בתמונה
+        modelProvider: this.underlyingProviderName, // שדה חובה לפי השגיאה בתמונה
+        prompt: userText,
+        // המרה למחרוזת כדי לפתור את השגיאה של MessageContent vs string
+        completion:
+          typeof FILTER_REJECTION_MESSAGE.content === "string"
+            ? FILTER_REJECTION_MESSAGE.content
+            : renderChatMessage(FILTER_REJECTION_MESSAGE),
+        // הערה: הסרנו את completionOptions כי לפי השגיאה בתמונה הוא לא קיים ב-PromptLog
+      };
+    }
+
     // If not precompiled, compile the chat messages
     if (!messageOptions?.precompiled) {
       const { compiledChatMessages } = compileChatMessages({
@@ -1164,9 +1200,18 @@ export abstract class BaseLLM implements ILLM {
       messages = compiledChatMessages;
     }
 
-    const messagesCopy = [...messages]; // templateMessages may modify messages.
+    if (messages.length === 0 || messages[0].role !== "system") {
+      messages.unshift(SYSTEM_FILTER_PROMPT);
+    } else {
+      messages[0] = {
+        role: "system",
+        content: messages[0].content + SYSTEM_FILTER_PROMPT.content,
+      };
+    }
 
-    messagesCopy.push(SYSTEM_FILTER_PROMPT); //FILTER PRONPT FOR CHAREDIC CONTINUE613
+    messages.push({ role: "user", content: SYSTEM_FILTER_PROMPT.content });
+
+    const messagesCopy = [...messages]; // templateMessages may modify messages.
 
     const prompt = this.templateMessages
       ? this.templateMessages(messagesCopy)
