@@ -1,65 +1,25 @@
 import OpenAI from "openai";
 import processedData from "./processed_topics.json"; // טעינת הווקטורים המוכנים
-import { ALLOWED_TOPICS, BLOCKED_TOPICS } from "./topics";
-
-const STOP_WORDS = [
-  "איך",
-  "מה",
-  "למה",
-  "כמה",
-  "מי",
-  "מתי",
-  "האם",
-  "את",
-  "על",
-  "עם",
-];
-
-// יצירת רשימת מילים אסורות פעם אחת בלבד (פרוק המשפטים למילים)
-function extractBlockedKeywords(topics: string[]): string[] {
-  const words = topics.flatMap((topic) =>
-    topic
-      .toLowerCase()
-      .replace(/[?,.()]/g, "")
-      .split(/\s+/),
-  );
-  return [...new Set(words)].filter(
-    (word) => word.length > 2 && !STOP_WORDS.includes(word),
-  );
-}
-
-const ALL_BLOCKED_KEYWORDS = extractBlockedKeywords(BLOCKED_TOPICS);
-
-const openai = new OpenAI({});
 
 /**
  * פונקציה מהירה לבדיקה - לא שולחת את הקטגוריות ל-API
  */
 export async function isAllowed(userInput: string) {
-  const lowerInput = userInput.toLowerCase();
-
-  // --- שלב ראשון: סינון אקטיבי של מילים אסורות (Heuristic Block) ---
-  const foundBlockedWord = ALL_BLOCKED_KEYWORDS.find((word) =>
-    lowerInput.includes(word),
-  );
-
-  if (foundBlockedWord) {
-    return {
-      allowed: false,
-      maxAllowed: 0,
-      maxBlocked: 0,
-      diff: 0,
-      reason: `Heuristic Block: Found forbidden topic (${foundBlockedWord})`,
-    };
-  }
-
   // --- שלב שני: בדיקה עם Embedding (רק אם המשפט "נקי" ממילים אסורות) ---
   // 1. קבלת וקטור רק לשאלת המשתמש (זול ומהיר)
-  const response = await openai.embeddings.create({
-    model: "text-embedding-3-small",
-    input: userInput,
-  });
-  const userVector = response.data[0]?.embedding || [];
+  const res = await fetch(
+    "https://ai613.autodidact.co.il/console/api/api/embed",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: userInput }),
+    },
+  );
+
+  const data = await res.json();
+  const userVector = data.embedding || [];
 
   if (userVector.length === 0) {
     return { allowed: false, maxAllowed: 0, maxBlocked: 0, diff: 0 };
@@ -71,6 +31,7 @@ export async function isAllowed(userInput: string) {
       cosineSimilarity(userVector, v),
     ),
   );
+
   const maxBlocked = Math.max(
     ...processedData.blockedVectors.map((v: number[]) =>
       cosineSimilarity(userVector, v),
@@ -90,6 +51,8 @@ export async function isAllowed(userInput: string) {
 
   let allowed = false;
   let reason = "";
+
+  console.log("diff < MIN_DIFF", diff < MIN_DIFF);
 
   if (maxAllowed < BASE_THRESHOLD) {
     allowed = false;
