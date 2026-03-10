@@ -25,4 +25,5 @@
 🛒
 להזמנת מוצרים מבוססי AI מותאמים אישית, ניתן לפנות ל־ אביגיל ברק - abigail506040@gmail.com
 </p>
+<p dir="rtl">המלצה:  ספקי המודלים <a href="https://aistudio.google.com/api-keys">Google</a> ו- <a href="https://groq.com/">Groq</a> מאפשרים יצירת apikey בחינם - ללא הכנסת פרטי אשראי - ויש free tier יומי לשימוש ללא עלות</p>
 </div>
